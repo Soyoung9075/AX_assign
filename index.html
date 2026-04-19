@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AX컨설팅 Assign 현황</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo',sans-serif;font-size:14px;color:#1a1a1a;background:#f5f5f5}
+.topbar{background:#fff;border-bottom:1px solid #e5e5e5;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-title{font-size:16px;font-weight:600}
+.topbar-sub{font-size:12px;color:#888;margin-top:2px}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.container{max-width:1400px;margin:0 auto;padding:20px 24px}
+.summary-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.s-card{background:#fff;border-radius:10px;padding:14px 18px;border:1px solid #e5e5e5}
+.s-card .label{font-size:12px;color:#888;margin-bottom:6px}
+.s-card .value{font-size:24px;font-weight:600}
+.s-card.blue .value{color:#1a6fc4}
+.s-card.green .value{color:#1a7a4a}
+.s-card.amber .value{color:#b45309}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-pm{background:#EEEDFE;color:#3C3489}
+.badge-lead{background:#E1F5EE;color:#085041}
+.badge-member{background:#F1EFE8;color:#444441}
+.badge-active{background:#dcfce7;color:#166534}
+.badge-done{background:#f1f5f9;color:#475569}
+.badge-avail{background:#dbeafe;color:#1e40af}
+.card{background:#fff;border-radius:10px;border:1px solid #e5e5e5;margin-bottom:20px}
+.card-header{padding:14px 18px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600}
+.tab-bar{display:flex;border-bottom:1px solid #e5e5e5;padding:0 18px}
+.tab{padding:12px 16px;font-size:13px;cursor:pointer;color:#888;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500}
+.tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a}
+.tab-content{display:none;padding:16px 18px}
+.tab-content.active{display:block}
+.filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+select,input[type=text],input[type=date]{font-size:13px;padding:6px 10px;border-radius:7px;border:1px solid #ddd;background:#fff;color:#1a1a1a;outline:none}
+select:focus,input:focus{border-color:#6366f1}
+.btn{padding:7px 14px;border-radius:7px;border:1px solid #ddd;background:#fff;color:#1a1a1a;cursor:pointer;font-size:13px;font-weight:500}
+.btn:hover{background:#f5f5f5}
+.btn-primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.btn-primary:hover{background:#333}
+.btn-danger{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}
+.btn-danger:hover{background:#fee2e2}
+.btn-sm{padding:4px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 12px;background:#fafafa;font-weight:600;color:#666;font-size:12px;border-bottom:1px solid #e5e5e5;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:hover td{background:#fafafa}
+.table-wrap{overflow-x:auto}
+.tl-wrap{overflow-x:auto}
+.tl-container{min-width:800px}
+.tl-header-row{display:grid;grid-template-columns:200px 1fr;background:#fafafa;border-bottom:1px solid #e5e5e5}
+.tl-header-left{padding:8px 12px;font-size:12px;font-weight:600;color:#666;border-right:1px solid #e5e5e5}
+.tl-months{display:flex;flex:1}
+.month-label{flex:1;text-align:center;padding:8px 4px;font-size:11px;font-weight:600;color:#666;border-right:1px solid #f0f0f0}
+.month-label:last-child{border-right:none}
+.tl-team-divider{display:grid;grid-template-columns:200px 1fr;background:#f8f8f8;border-bottom:1px solid #e5e5e5}
+.tl-team-label{padding:5px 12px;font-size:11px;font-weight:600;color:#888;border-right:1px solid #e5e5e5}
+.tl-row{display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid #f0f0f0}
+.tl-row:hover .tl-left-cell,.tl-row:hover .tl-right-cell{background:#fafafa}
+.tl-left-cell{padding:8px 12px;border-right:1px solid #e5e5e5;display:flex;flex-direction:column;gap:3px;background:#fff}
+.tl-right-cell{position:relative;background:#fff;height:42px}
+.tl-bar{position:absolute;top:9px;height:24px;border-radius:4px;display:flex;align-items:center;padding:0 8px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.tl-bar:hover{opacity:0.85}
+.today-line{position:absolute;top:0;bottom:0;width:2px;background:#ef4444;z-index:5;opacity:0.8}
+.avail-stripe{background:repeating-linear-gradient(90deg,#fff 0,#fff 18px,#f8f8f8 18px,#f8f8f8 20px)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid #f0f0f0}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:#666}
+.legend-bar{width:22px;height:10px;border-radius:3px}
+.sync-bar{display:flex;align-items:center;gap:8px;font-size:12px;color:#888}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;flex-shrink:0}
+.sync-dot.loading{background:#f59e0b;animation:pulse 1s infinite}
+.sync-dot.error{background:#ef4444}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px;width:440px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:18px}
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:12px;color:#666;font-weight:500;margin-bottom:5px}
+.form-row input,.form-row select{width:100%;padding:8px 12px;border-radius:7px;border:1px solid #ddd;font-size:13px;color:#1a1a1a}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.empty-state{text-align:center;padding:40px 20px;color:#888;font-size:13px}
+.error-box{background:#fef2f2;color:#b91c1c;border-radius:8px;padding:16px;font-size:13px;margin:12px 0;line-height:1.6}
+@media(max-width:768px){
+  .summary-cards{grid-template-columns:repeat(2,1fr)}
+  .container{padding:12px}
+  .topbar{padding:12px 16px}
+}
+@media(max-width:480px){
+  .summary-cards{grid-template-columns:1fr 1fr}
+  .s-card .value{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">AX컨설팅 Assign 현황</div>
+    <div class="topbar-sub">1팀 · 2팀 통합 프로젝트 배정 관리</div>
+  </div>
+  <div class="topbar-actions">
+    <div class="sync-bar">
+      <span class="sync-dot loading" id="sync-dot"></span>
+      <span id="sync-msg">불러오는 중...</span>
+    </div>
+    <button class="btn btn-sm" onclick="loadData()" id="refresh-btn">새로고침</button>
+    <button class="btn btn-primary btn-sm" onclick="openModal()">+ Assign 추가</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="summary-cards">
+    <div class="s-card"><div class="label">전체 인원</div><div class="value">19</div></div>
+    <div class="s-card blue"><div class="label">진행중 배정</div><div class="value" id="sc-active">-</div></div>
+    <div class="s-card green"><div class="label">Available</div><div class="value" id="sc-avail">-</div></div>
+    <div class="s-card amber"><div class="label">진행중 프로젝트</div><div class="value" id="sc-proj">-</div></div>
+  </div>
+
+  <div class="card">
+    <div class="tab-bar">
+      <div class="tab active" onclick="switchTab('table',this)">현황 표</div>
+      <div class="tab" onclick="switchTab('timeline',this)">타임라인</div>
+    </div>
+
+    <div id="tab-table" class="tab-content active">
+      <div class="filter-bar">
+        <select id="f-team" onchange="renderTable()">
+          <option value="">전체 팀</option>
+          <option value="AX컨설팅1팀">1팀</option>
+          <option value="AX컨설팅2팀">2팀</option>
+        </select>
+        <select id="f-role" onchange="renderTable()">
+          <option value="">전체 역할</option>
+          <option value="PM">PM</option>
+          <option value="팀원">팀원</option>
+          <option value="담당">담당</option>
+          <option value="팀장">팀장</option>
+        </select>
+        <select id="f-status" onchange="renderTable()">
+          <option value="">전체 상태</option>
+          <option value="진행중">진행중</option>
+          <option value="완료">완료</option>
+          <option value="미배정">미배정</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="table-content">
+        <div class="empty-state">데이터를 불러오는 중...</div>
+      </div>
+    </div>
+
+    <div id="tab-timeline" class="tab-content">
+      <div class="legend">
+        <span style="font-size:12px;font-weight:600;color:#666">범례:</span>
+        <span class="legend-item"><span class="legend-bar" style="background:#3b82f6"></span>진행중</span>
+        <span class="legend-item"><span class="legend-bar" style="background:#94a3b8"></span>완료</span>
+        <span class="legend-item"><span style="width:2px;height:14px;background:#ef4444;border-radius:1px;display:inline-block"></span>오늘</span>
+        <span class="legend-item"><span class="legend-bar" style="background:repeating-linear-gradient(90deg,#fff 0,#fff 5px,#f0f0f0 5px,#f0f0f0 6px)"></span>Available</span>
+      </div>
+      <div class="tl-wrap" id="timeline-content">
+        <div class="empty-state">현황 표 데이터 로드 후 확인 가능합니다.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">Assign 추가</h3>
+    <div class="form-row">
+      <label>팀원</label>
+      <select id="f-member"><option value="">선택하세요</option></select>
+    </div>
+    <div class="form-row">
+      <label>프로젝트명</label>
+      <input type="text" id="f-proj" placeholder="프로젝트명 입력">
+    </div>
+    <div class="form-row">
+      <label>시작일</label>
+      <input type="date" id="f-start">
+    </div>
+    <div class="form-row">
+      <label>마감일</label>
+      <input type="date" id="f-end">
+    </div>
+    <div class="form-row">
+      <label>상태</label>
+      <select id="f-st">
+        <option value="진행중">진행중</option>
+        <option value="완료">완료</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="delete-btn" style="display:none;margin-right:auto" onclick="deleteAssign()">삭제</button>
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveAssign()" id="save-btn">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbyZ_FnjfVGwJ6D8j_OPbQ1eFCK-Wp_cDDugeZDm6zoAl5ubAKxleNWEICRB6HbQUkTd/exec';
+
+const MEMBERS = [
+  {name:'김윤석',rank:'책임',role:'담당',team:'AX컨설팅1팀'},
+  {name:'김건우',rank:'책임',role:'PM',team:'AX컨설팅1팀'},
+  {name:'박소연',rank:'책임',role:'PM',team:'AX컨설팅1팀'},
+  {name:'여신영',rank:'책임',role:'팀원',team:'AX컨설팅1팀'},
+  {name:'유나경',rank:'책임',role:'팀원',team:'AX컨설팅1팀'},
+  {name:'최광준',rank:'책임',role:'PM',team:'AX컨설팅1팀'},
+  {name:'한소영',rank:'책임',role:'팀원',team:'AX컨설팅1팀'},
+  {name:'서인원',rank:'선임',role:'팀원',team:'AX컨설팅1팀'},
+  {name:'강민지',rank:'전임',role:'팀원',team:'AX컨설팅1팀'},
+  {name:'김동민',rank:'책임',role:'팀장',team:'AX컨설팅2팀'},
+  {name:'김무산',rank:'책임',role:'팀원',team:'AX컨설팅2팀'},
+  {name:'김선아',rank:'책임',role:'팀원',team:'AX컨설팅2팀'},
+  {name:'김영준',rank:'책임',role:'PM',team:'AX컨설팅2팀'},
+  {name:'정종희',rank:'책임',role:'팀원',team:'AX컨설팅2팀'},
+  {name:'정지현',rank:'책임',role:'PM',team:'AX컨설팅2팀'},
+  {name:'최의용',rank:'책임',role:'팀원',team:'AX컨설팅2팀'},
+  {name:'김기중',rank:'선임',role:'팀원',team:'AX컨설팅2팀'},
+  {name:'송지영',rank:'선임',role:'팀원',team:'AX컨설팅2팀'},
+  {name:'양서원',rank:'선임',role:'팀원',team:'AX컨설팅2팀'},
+];
+
+const PROJ_COLORS = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#14b8a6','#f97316','#6366f1','#06b6d4','#84cc16'];
+let projColorMap = {}, colorIdx = 0;
+function projColor(name, status) {
+  if (status === '완료') return '#94a3b8';
+  if (!projColorMap[name]) { projColorMap[name] = PROJ_COLORS[colorIdx % PROJ_COLORS.length]; colorIdx++; }
+  return projColorMap[name];
+}
+
+let assigns = [], editingId = null, isSaving = false;
+
+function today() { return new Date().toISOString().slice(0,10); }
+function fmtFull(d) { return d ? String(d).slice(2).replace(/-/g,'/') : '-'; }
+
+function setSyncState(state, msg) {
+  const dot = document.getElementById('sync-dot');
+  dot.className = 'sync-dot' + (state ? ' ' + state : '');
+  if (state === '') dot.style.background = '#22c55e';
+  document.getElementById('sync-msg').textContent = msg;
+}
+
+async function loadData() {
+  setSyncState('loading', '불러오는 중...');
+  document.getElementById('refresh-btn').disabled = true;
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    assigns = data.map(r => ({
+      id: String(r.id), member: r.member, project: r.project,
+      start: r.start, end: r.end, status: r.status,
+      created: r.created, updated: r.updated
+    }));
+    const now = new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+    setSyncState('', '연동됨 · ' + now + ' 동기화');
+    updateSummaryCards();
+    renderTable();
+  } catch(e) {
+    setSyncState('error', '연결 실패 — 새로고침 해주세요');
+    document.getElementById('table-content').innerHTML =
+      '<div class="error-box">Google Sheets 데이터를 불러오지 못했습니다.<br>Apps Script 배포 URL과 액세스 권한(모든 사용자)을 확인해주세요.</div>';
+  }
+  document.getElementById('refresh-btn').disabled = false;
+}
+
+function updateSummaryCards() {
+  const td = today();
+  const activeNames = new Set(), activeProjs = new Set();
+  assigns.forEach(a => {
+    if (a.status === '진행중' && a.start <= td && a.end >= td) {
+      activeNames.add(a.member); activeProjs.add(a.project);
+    }
+  });
+  document.getElementById('sc-active').textContent = activeNames.size;
+  document.getElementById('sc-avail').textContent = MEMBERS.filter(m => !activeNames.has(m.name)).length;
+  document.getElementById('sc-proj').textContent = activeProjs.size;
+}
+
+function renderTable() {
+  const fTeam = document.getElementById('f-team').value;
+  const fRole = document.getElementById('f-role').value;
+  const fStatus = document.getElementById('f-status').value;
+  let rows = [];
+  MEMBERS.forEach(m => {
+    if (fTeam && m.team !== fTeam) return;
+    if (fRole && m.role !== fRole) return;
+    const ma = assigns.filter(a => a.member === m.name);
+    if (ma.length === 0) {
+      if (fStatus && fStatus !== '미배정') return;
+      rows.push({m, a: null});
+    } else {
+      ma.forEach(a => {
+        if (fStatus === '미배정') return;
+        if (fStatus && fStatus !== a.status) return;
+        rows.push({m, a});
+      });
+    }
+  });
+  const rc = r => r==='PM'?'badge-pm':r==='담당'||r==='팀장'?'badge-lead':'badge-member';
+  if (rows.length === 0) {
+    document.getElementById('table-content').innerHTML = '<div class="empty-state">조건에 맞는 데이터가 없습니다.</div>';
+    return;
+  }
+  const tbody = rows.map(({m, a}) => {
+    if (!a) return `<tr>
+      <td>-</td><td>-</td>
+      <td style="font-size:11px;color:#888">${m.team}</td>
+      <td style="font-weight:600">${m.name}</td><td>${m.rank}</td>
+      <td><span class="badge ${rc(m.role)}">${m.role}</span></td>
+      <td colspan="3" style="color:#aaa;font-size:12px">미배정</td>
+      <td><span class="badge badge-avail">Available</span></td><td></td>
+    </tr>`;
+    return `<tr>
+      <td style="font-size:12px;color:#888">${fmtFull(a.created)}</td>
+      <td style="font-size:12px;color:#888">${fmtFull(a.updated)}</td>
+      <td style="font-size:11px;color:#888">${m.team}</td>
+      <td style="font-weight:600">${m.name}</td><td>${m.rank}</td>
+      <td><span class="badge ${rc(m.role)}">${m.role}</span></td>
+      <td style="font-weight:600">${a.project}</td>
+      <td>${fmtFull(a.start)}</td><td>${fmtFull(a.end)}</td>
+      <td><span class="badge ${a.status==='진행중'?'badge-active':'badge-done'}">${a.status}</span></td>
+      <td><button class="btn btn-sm" onclick="editAssign('${a.id}')">수정</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('table-content').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>최초등록일</th><th>수정일</th><th>소속</th><th>이름</th><th>직급</th><th>역할</th>
+        <th>프로젝트명</th><th>시작일</th><th>마감일</th><th>상태</th><th></th>
+      </tr></thead>
+      <tbody>${tbody}</tbody>
+    </table>`;
+}
+
+function renderTimeline() {
+  const MONTHS = ['25/10','25/11','25/12','26/01','26/02','26/03','26/04','26/05','26/06','26/07','26/08','26/09','26/10','26/11'];
+  const TL_START = new Date('2025-10-01'), TL_END = new Date('2026-11-30');
+  const totalDays = (TL_END - TL_START) / 86400000;
+  const td = today();
+  const todayPct = Math.max(0, Math.min(100, (new Date(td) - TL_START) / 86400000 / totalDays * 100));
+  let html = `<div class="tl-container">
+    <div class="tl-header-row">
+      <div class="tl-header-left">팀원</div>
+      <div class="tl-months">${MONTHS.map(m=>`<div class="month-label">${m}</div>`).join('')}</div>
+    </div>`;
+  let lastTeam = '';
+  MEMBERS.forEach(m => {
+    if (m.team !== lastTeam) {
+      lastTeam = m.team;
+      html += `<div class="tl-team-divider">
+        <div class="tl-team-label">${m.team}</div><div></div>
+      </div>`;
+    }
+    const ma = assigns.filter(a => a.member === m.name);
+    const roleColor = m.role==='PM'?'#7c3aed':m.role==='담당'||m.role==='팀장'?'#059669':'#64748b';
+    const nameBlock = `<div style="display:flex;align-items:center;gap:5px">
+      <span style="font-weight:600;font-size:13px">${m.name}</span>
+      <span style="font-size:10px;padding:1px 5px;border-radius:3px;background:${roleColor}18;color:${roleColor};font-weight:600">${m.role}</span>
+    </div>`;
+    if (ma.length === 0) {
+      html += `<div class="tl-row">
+        <div class="tl-left-cell">${nameBlock}<div style="font-size:11px;color:#888">${m.rank} · <span style="color:#1d4ed8">Available</span></div></div>
+        <div class="tl-right-cell avail-stripe"><div class="today-line" style="left:${todayPct.toFixed(2)}%"></div></div>
+      </div>`;
+    } else {
+      ma.forEach((a, i) => {
+        const left = Math.max(0,(new Date(a.start)-TL_START)/86400000/totalDays*100).toFixed(2);
+        const w = Math.max(0.5,Math.min(100-parseFloat(left),(new Date(a.end)-new Date(a.start))/86400000/totalDays*100)).toFixed(2);
+        const col = projColor(a.project, a.status);
+        const txtCol = a.status==='완료'?'#fff':'#fff';
+        if (i === 0) {
+          html += `<div class="tl-row">
+            <div class="tl-left-cell">${nameBlock}<div style="font-size:11px;color:#888">${m.rank} · ${ma.length}개 배정</div></div>
+            <div class="tl-right-cell">
+              <div class="today-line" style="left:${todayPct.toFixed(2)}%"></div>
+              <div class="tl-bar" style="left:calc(${left}% + 2px);width:calc(${w}% - 4px);background:${col};color:${txtCol}" title="${a.project} (${a.start} ~ ${a.end})">${a.project}</div>
+            </div>
+          </div>`;
+        } else {
+          html += `<div class="tl-row">
+            <div class="tl-left-cell" style="padding-top:4px;padding-bottom:4px">
+              <div style="font-size:11px;color:#888;padding-left:6px">↳ ${a.project}</div>
+            </div>
+            <div class="tl-right-cell">
+              <div class="today-line" style="left:${todayPct.toFixed(2)}%"></div>
+              <div class="tl-bar" style="left:calc(${left}% + 2px);width:calc(${w}% - 4px);background:${col};color:${txtCol}" title="${a.project} (${a.start} ~ ${a.end})">${a.project}</div>
+            </div>
+          </div>`;
+        }
+      });
+    }
+  });
+  html += '</div>';
+  document.getElementById('timeline-content').innerHTML = html;
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(v => v.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'timeline') renderTimeline();
+}
+
+function openModal(id=null) {
+  editingId = id;
+  const sel = document.getElementById('f-member');
+  sel.innerHTML = '<option value="">선택하세요</option>' +
+    MEMBERS.map(m => `<option value="${m.name}">${m.name} (${m.team.replace('AX컨설팅','')})</option>`).join('');
+  const delBtn = document.getElementById('delete-btn');
+  if (id) {
+    const a = assigns.find(x => x.id === id);
+    document.getElementById('modal-title').textContent = 'Assign 수정';
+    sel.value = a.member;
+    document.getElementById('f-proj').value = a.project;
+    document.getElementById('f-start').value = a.start;
+    document.getElementById('f-end').value = a.end;
+    document.getElementById('f-st').value = a.status;
+    delBtn.style.display = 'block';
+  } else {
+    document.getElementById('modal-title').textContent = 'Assign 추가';
+    sel.value = '';
+    ['f-proj','f-start','f-end'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-st').value = '진행중';
+    delBtn.style.display = 'none';
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+function editAssign(id) { openModal(id); }
+
+async function saveAssign() {
+  if (isSaving) return;
+  const member = document.getElementById('f-member').value;
+  const project = document.getElementById('f-proj').value;
+  const start = document.getElementById('f-start').value;
+  const end = document.getElementById('f-end').value;
+  const status = document.getElementById('f-st').value;
+  if (!member || !project || !start || !end) { alert('모든 항목을 입력해주세요.'); return; }
+  isSaving = true;
+  const saveBtn = document.getElementById('save-btn');
+  saveBtn.textContent = '저장 중...'; saveBtn.disabled = true;
+  const now = today();
+  const assignObj = {
+    id: editingId || String(Date.now()), member, project, start, end, status,
+    created: editingId ? (assigns.find(x=>x.id===editingId)?.created || now) : now,
+    updated: now
+  };
+  try {
+    await fetch(API_URL, { method:'POST', body: JSON.stringify({ action: editingId ? 'update' : 'add', data: assignObj }) });
+    closeModal();
+    await loadData();
+  } catch(e) {
+    alert('저장 중 오류가 발생했습니다. 다시 시도해주세요.');
+  }
+  isSaving = false;
+  saveBtn.textContent = '저장'; saveBtn.disabled = false;
+}
+
+async function deleteAssign() {
+  if (!editingId || !confirm('이 Assign을 삭제하시겠습니까?')) return;
+  try {
+    await fetch(API_URL, { method:'POST', body: JSON.stringify({ action:'delete', data:{ id: editingId } }) });
+    closeModal();
+    await loadData();
+  } catch(e) {
+    alert('삭제 중 오류가 발생했습니다.');
+  }
+}
+
+loadData();
+</script>
+</body>
+</html>
